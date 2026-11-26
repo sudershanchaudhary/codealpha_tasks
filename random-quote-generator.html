@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Quote Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f5f3ee; --ink:#1e2a2f; --muted:#5f6f76; --accent:#1f6f78; --accent-ink:#fff;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171d20; --ink:#e9eef0; --muted:#9aabb2; --accent:#58b4bd; --accent-ink:#0f1a1d}
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:24px; background:var(--bg); color:var(--ink); font-family:var(--sans);
+}
+main{width:100%; max-width:640px}
+.quote-wrap{transition:opacity .25s ease, transform .25s ease}
+.quote-wrap.hide{opacity:0; transform:translateY(6px)}
+blockquote{margin:0}
+#text{
+  font-family:var(--serif); font-weight:400; font-size:clamp(1.7rem,5vw,2.5rem);
+  line-height:1.3; margin:0 0 1.2rem; padding-left:1.1rem; border-left:3px solid var(--accent);
+}
+#author{display:block; font-style:normal; color:var(--muted); font-size:1.05rem; padding-left:1.1rem}
+button{
+  margin-top:2.5rem; font:inherit; font-size:1rem; padding:12px 24px; min-height:46px;
+  border:0; border-radius:8px; background:var(--accent); color:var(--accent-ink); cursor:pointer;
+}
+button:hover{filter:brightness(1.08)}
+button:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.quote-wrap{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="quote-wrap" id="wrap" aria-live="polite">
+    <blockquote>
+      <p id="text"></p>
+      <cite id="author"></cite>
+    </blockquote>
+  </div>
+  <button id="new" type="button">New Quote</button>
+</main>
+
+<script>
+// Add or remove quotes here. Each one needs "text" and "author".
+const quotes = [
+  { text: "The only thing we have to fear is fear itself.", author: "Franklin D. Roosevelt" },
+  { text: "I think, therefore I am.", author: "René Descartes" },
+  { text: "Well done is better than well said.", author: "Benjamin Franklin" },
+  { text: "The unexamined life is not worth living.", author: "Socrates" },
+  { text: "The journey of a thousand miles begins with a single step.", author: "Lao Tzu" },
+  { text: "Imagination is more important than knowledge.", author: "Albert Einstein" },
+  { text: "Stay hungry, stay foolish.", author: "Steve Jobs" },
+  { text: "The best way to predict the future is to invent it.", author: "Alan Kay" },
+  { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
+  { text: "Premature optimization is the root of all evil.", author: "Donald Knuth" },
+  { text: "Genius is one percent inspiration and ninety-nine percent perspiration.", author: "Thomas Edison" },
+  { text: "Programs must be written for people to read, and only incidentally for machines to execute.", author: "Harold Abelson" }
+];
+
+const wrap = document.getElementById("wrap");
+const textEl = document.getElementById("text");
+const authorEl = document.getElementById("author");
+let current = -1;
+
+// Pick a random quote that is different from the one currently shown.
+function pickIndex() {
+  if (quotes.length < 2) return 0;
+  let i;
+  do { i = Math.floor(Math.random() * quotes.length); } while (i === current);
+  return i;
+}
+
+function showQuote(animate) {
+  current = pickIndex();
+  const q = quotes[current];
+  const apply = () => {
+    textEl.textContent = "\u201C" + q.text + "\u201D";
+    authorEl.textContent = "\u2014 " + q.author;
+    wrap.classList.remove("hide");
+  };
+  if (animate) {
+    wrap.classList.add("hide");
+    setTimeout(apply, 250);
+  } else {
+    apply();
+  }
+}
+
+document.getElementById("new").addEventListener("click", () => showQuote(true));
+showQuote(false); // show a random quote when the app opens
+</script>
+</body>
+</html>

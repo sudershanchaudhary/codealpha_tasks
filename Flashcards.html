@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --desk:#e6ecee; --ink:#1f2a30; --muted:#5d6e76; --paper:#fffdf6; --rule:#cfe0ea; --margin:#e08a8a;
+  --accent:#1f6f78; --accent-ink:#fff; --btn:#fff; --btn-line:#c3d0d5; --danger:#b3372f; --shadow:rgba(31,42,48,.18);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --desk:#161d21; --ink:#e8eef0; --muted:#97a8b0; --paper:#242c30; --rule:#34434b; --margin:#8a4a4a;
+  --accent:#58b4bd; --accent-ink:#0f1a1d; --btn:#2b353a; --btn-line:#40505a; --danger:#ef8a82; --shadow:rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark; --desk:#161d21; --ink:#e8eef0; --muted:#97a8b0; --paper:#242c30; --rule:#34434b; --margin:#8a4a4a;
+  --accent:#58b4bd; --accent-ink:#0f1a1d; --btn:#2b353a; --btn-line:#40505a; --danger:#ef8a82; --shadow:rgba(0,0,0,.5);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--desk);color:var(--ink);font-family:var(--sans);display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0}
+.count{color:var(--muted);font-size:.95rem}
+.bar{height:4px;border-radius:2px;background:var(--btn-line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.scene{perspective:1200px}
+.card{position:relative;height:300px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;
+  background:
+   linear-gradient(90deg,transparent 46px,var(--margin) 46px,var(--margin) 48px,transparent 48px),
+   repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px),
+   var(--paper);
+  background-position:0 0,0 54px,0 0;
+  box-shadow:0 1px 0 var(--shadow),0 14px 28px -14px var(--shadow);
+  padding:18px 24px 18px 66px;display:flex;flex-direction:column;overflow:hidden}
+.back{transform:rotateY(180deg)}
+.tag{font-size:.85rem;color:var(--muted);height:32px;line-height:32px;flex:none}
+.text{font-family:var(--serif);font-size:1.45rem;line-height:32px;overflow:auto;flex:1;white-space:pre-wrap;word-break:break-word;margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;font-size:.95rem;padding:11px 18px;border-radius:8px;border:1px solid var(--btn-line);background:var(--btn);color:var(--ink);cursor:pointer;min-height:44px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.show{flex:1}
+.nav{display:flex;gap:10px}.nav button{flex:1}
+.manage{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.manage button{background:transparent;font-weight:400;padding:8px 14px;min-height:40px}
+.danger{color:var(--danger)}
+.empty{text-align:center;padding:48px 16px;background:var(--paper);border-radius:6px;box-shadow:0 14px 28px -14px var(--shadow)}
+.empty p{font-family:var(--serif);font-size:1.3rem;margin:0 0 18px}
+dialog{border:0;border-radius:10px;padding:22px;width:min(480px,calc(100vw - 32px));background:var(--paper);color:var(--ink);box-shadow:0 20px 50px var(--shadow)}
+dialog::backdrop{background:rgba(10,16,20,.55)}
+dialog h2{font-family:var(--serif);font-weight:500;margin:0 0 14px;font-size:1.4rem}
+label{display:block;font-size:.9rem;color:var(--muted);margin:12px 0 5px}
+textarea{width:100%;min-height:88px;resize:vertical;font:inherit;font-family:var(--serif);font-size:1.1rem;padding:10px;border-radius:8px;border:1px solid var(--btn-line);background:var(--desk);color:var(--ink)}
+.err{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:8px 0 0}
+.dlg-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.card,.bar i{transition:none}}
+@media (max-width:420px){.text{font-size:1.25rem}.face{padding-left:58px}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Flashcards</h1><span class="count" id="count" aria-live="polite"></span></header>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div id="stage"></div>
+  <div class="manage">
+    <button id="add">Add card</button>
+    <button id="edit">Edit card</button>
+    <button id="del" class="danger">Delete card</button>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+  <h2 id="dtitle">Add card</h2>
+  <label for="q">Question</label><textarea id="q"></textarea>
+  <label for="a">Answer</label><textarea id="a"></textarea>
+  <p class="err" id="err" role="alert"></p>
+  <div class="dlg-actions"><button id="cancel">Cancel</button><button id="save" class="primary">Save card</button></div>
+</dialog>
+
+<script>
+(function(){
+  var KEY="flashcards:v1";
+  var DEFAULTS=[
+    {q:"What is the capital of Australia?",a:"Canberra"},
+    {q:"What does HTML stand for?",a:"HyperText Markup Language"},
+    {q:"Which planet has the most moons?",a:"Saturn"},
+    {q:"What is the powerhouse of the cell?",a:"The mitochondrion"},
+    {q:"Who wrote “Pride and Prejudice”?",a:"Jane Austen"}
+  ];
+  var cards=load(), i=0, flipped=false, editing=null, delTimer=null;
+  var $=function(id){return document.getElementById(id)};
+  var stage=$("stage"), dlg=$("dlg");
+
+  function load(){
+    try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);if(Array.isArray(p))return p}}catch(e){}
+    return DEFAULTS.slice();
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(cards))}catch(e){}}
+
+  function render(){
+    var n=cards.length;
+    $("count").textContent=n?("Card "+(i+1)+" of "+n):"";
+    $("bar").style.width=n?((i+1)/n*100)+"%":"0";
+    $("edit").disabled=$("del").disabled=!n;
+    resetDel();
+    if(!n){
+      stage.innerHTML='<div class="empty"><p>No cards yet. Add your first one to start studying.</p><button class="primary" id="first">Add card</button></div>';
+      $("first").onclick=function(){openDlg(null)};
+      return;
+    }
+    stage.innerHTML=
+      '<div class="scene"><div class="card'+(flipped?' flipped':'')+'" id="card">'+
+        '<div class="face front" '+(flipped?'aria-hidden="true"':'')+'><div class="tag">Question</div><p class="text" id="ft"></p></div>'+
+        '<div class="face back" '+(flipped?'':'aria-hidden="true"')+'><div class="tag">Answer</div><p class="text" id="bt"></p></div>'+
+      '</div></div>'+
+      '<div class="actions" style="margin-top:20px">'+
+        '<button class="primary show" id="flip">'+(flipped?'Hide Answer':'Show Answer')+'</button></div>'+
+      '<div class="nav" style="margin-top:10px"><button id="prev"'+(i===0?' disabled':'')+'>Previous</button>'+
+        '<button id="next"'+(i===n-1?' disabled':'')+'>Next</button></div>';
+    $("ft").textContent=cards[i].q;
+    $("bt").textContent=cards[i].a;
+    $("flip").onclick=flip;
+    $("prev").onclick=function(){go(-1)};
+    $("next").onclick=function(){go(1)};
+  }
+  function flip(){
+    flipped=!flipped;
+    var c=$("card");if(!c)return;
+    c.classList.toggle("flipped",flipped);
+    $("flip").textContent=flipped?"Hide Answer":"Show Answer";
+    c.querySelector(".front").setAttribute("aria-hidden",flipped);
+    c.querySelector(".back").setAttribute("aria-hidden",!flipped);
+  }
+  function go(d){
+    var j=i+d;if(j<0||j>=cards.length)return;
+    i=j;flipped=false;render();
+  }
+
+  function openDlg(idx){
+    editing=idx;
+    $("dtitle").textContent=idx===null?"Add card":"Edit card";
+    $("q").value=idx===null?"":cards[idx].q;
+    $("a").value=idx===null?"":cards[idx].a;
+    $("err").textContent="";
+    dlg.showModal();$("q").focus();
+  }
+  $("add").onclick=function(){openDlg(null)};
+  $("edit").onclick=function(){if(cards.length)openDlg(i)};
+  $("cancel").onclick=function(){dlg.close()};
+  $("save").onclick=function(){
+    var q=$("q").value.trim(),a=$("a").value.trim();
+    if(!q||!a){$("err").textContent="Enter both a question and an answer.";return}
+    if(editing===null){cards.push({q:q,a:a});i=cards.length-1}
+    else cards[editing]={q:q,a:a};
+    flipped=false;save();dlg.close();render();
+  };
+
+  function resetDel(){clearTimeout(delTimer);delTimer=null;$("del").textContent="Delete card"}
+  $("del").onclick=function(){
+    if(!cards.length)return;
+    if(!delTimer){
+      $("del").textContent="Confirm delete";
+      delTimer=setTimeout(resetDel,3000);return;
+    }
+    cards.splice(i,1);
+    if(i>=cards.length)i=Math.max(0,cards.length-1);
+    flipped=false;save();render();
+  };
+
+  document.addEventListener("keydown",function(e){
+    if(dlg.open||e.target.tagName==="TEXTAREA")return;
+    if(e.key==="ArrowRight")go(1);
+    else if(e.key==="ArrowLeft")go(-1);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
